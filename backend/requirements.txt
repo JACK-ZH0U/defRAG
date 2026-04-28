@@ -1,0 +1,64 @@
+# =============================================================================
+# DEFRAG 后端依赖
+# 安装命令：pip install -r requirements.txt
+# =============================================================================
+
+# Web 框架
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-multipart==0.0.12       # 文件上传支持
+
+# 配置管理
+pydantic==2.10.3
+pydantic-settings==2.6.1
+
+# 数据库
+sqlalchemy==2.0.36
+alembic==1.14.0                # 数据库迁移
+aiosqlite==0.20.0              # SQLite 异步驱动
+# psycopg2-binary==2.9.10      # PostgreSQL 驱动（生产环境取消注释）
+
+# 认证与安全
+python-jose[cryptography]==3.3.0   # JWT
+passlib[bcrypt]==1.7.4             # 密码哈希
+bcrypt==4.0.1                      # passlib 1.7.4 与 bcrypt>=4.1 不兼容，固定此版本
+python-multipart==0.0.12
+
+# 向量数据库
+chromadb==0.5.23
+
+# 嵌入模型（CPU 版本）
+sentence-transformers==3.2.1
+# 若使用 GPU：pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+# 文档解析
+PyPDF2==3.0.1
+pdfplumber==0.11.4
+python-docx==1.1.2
+openpyxl==3.1.5
+python-pptx==1.0.2
+markdown==3.7
+
+# OCR（扫描件支持）
+easyocr                            # 中英文 OCR，首次使用自动下载模型（~100 MB）
+PyMuPDF                            # PDF 转图片（供 OCR 使用）
+
+# LLM 接入
+openai>=1.30.0                 # 兼容 OpenAI 接口的云端模型（阿里云 DashScope 等）
+# langchain==0.3.13           # LangChain（可选，就绪后取消注释）
+# langchain-community==0.3.13
+# langchain-chroma==0.1.4
+# ollama==0.4.4                 # Ollama Python SDK（可选）
+
+# 工具库
+python-dotenv==1.0.1
+httpx==0.28.1                  # 异步 HTTP 客户端（调用 Ollama API）
+loguru==0.7.3                  # 日志
+tenacity==9.0.0                # 重试装饰器
+
+# 混合检索
+rank-bm25==0.2.2               # BM25 全文检索（hybrid_search 使用）
+
+# 数据源连接（按需安装）
+# pymysql==1.1.1               # MySQL/MariaDB 驱动（取消注释以启用）
+# psycopg2-binary==2.9.10      # PostgreSQL 驱动（取消注释以启用）

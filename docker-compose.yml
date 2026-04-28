@@ -1,0 +1,103 @@
+# =============================================================================
+# DEFRAG docker-compose.yml
+# 服务清单：
+#   backend  — FastAPI 后端（必需）
+#   frontend — Streamlit 前端（必需）
+#   chromadb — ChromaDB 向量数据库（可选，默认用本地文件模式）
+#   ollama   — 本地 LLM（可选，硬件就绪后取消注释）
+# =============================================================================
+
+version: "3.9"
+
+services:
+  # ---------------------------------------------------------------------------
+  # FastAPI 后端
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: defrag-backend
+    restart: unless-stopped
+    env_file:
+      - ./backend/.env
+    environment:
+      - DATABASE_URL=sqlite:///./defrag.db
+      - CHROMA_MODE=local
+      - CHROMA_PERSIST_DIR=/app/chroma_db
+      - UPLOAD_DIR=/app/uploads
+    volumes:
+      - backend_data:/app/defrag.db
+      - chroma_data:/app/chroma_db
+      - upload_data:/app/uploads
+      - log_data:/app/logs
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # ---------------------------------------------------------------------------
+  # Streamlit 前端
+  # ---------------------------------------------------------------------------
+  frontend:
+    image: python:3.11-slim
+    container_name: defrag-frontend
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: >
+      sh -c "pip install -r requirements.txt -q &&
+             streamlit run app.py --server.port 8501 --server.address 0.0.0.0"
+    ports:
+      - "8501:8501"
+    depends_on:
+      - backend
+    environment:
+      - API_BASE=http://backend:8080/api/v1
+
+  # ---------------------------------------------------------------------------
+  # ChromaDB（HTTP 模式，如需独立服务则取消注释并修改 .env）
+  # 默认使用本地文件模式，无需此服务
+  # ---------------------------------------------------------------------------
+  # chromadb:
+  #   image: chromadb/chroma:latest
+  #   container_name: defrag-chromadb
+  #   restart: unless-stopped
+  #   volumes:
+  #     - chroma_data:/chroma/chroma
+  #   ports:
+  #     - "8000:8000"
+  #   environment:
+  #     - CHROMA_SERVER_AUTH_PROVIDER=none
+
+  # ---------------------------------------------------------------------------
+  # Ollama（本地 LLM 服务）
+  # 硬件就绪后取消注释；如有 GPU 可加 deploy.resources.reservations
+  # ---------------------------------------------------------------------------
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: defrag-ollama
+  #   restart: unless-stopped
+  #   volumes:
+  #     - ollama_models:/root/.ollama
+  #   ports:
+  #     - "11434:11434"
+  #   # GPU 支持（需安装 nvidia-container-toolkit）：
+  #   # deploy:
+  #   #   resources:
+  #   #     reservations:
+  #   #       devices:
+  #   #         - driver: nvidia
+  #   #           count: 1
+  #   #           capabilities: [gpu]
+
+volumes:
+  backend_data:
+  chroma_data:
+  upload_data:
+  log_data:
+  # ollama_models:

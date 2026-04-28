@@ -1,0 +1,35 @@
+ LLM 就绪后的接入步骤
+
+  第一步：安装 Ollama 并拉取模型
+
+  # 官网下载安装：https://ollama.com/download
+  # 安装后拉取模型（选一个）
+  ollama pull qwen2.5:7b       # 中文推荐，7B 约需 8GB 内存
+  ollama pull deepseek-r1:7b   # 推理能力强
+  ollama pull llama3.1:8b      # 英文较强
+
+  第二步：修改 .env
+
+  LLM_ENABLED=true
+  OLLAMA_MODEL=qwen2.5:7b        # 填你拉取的模型名
+  OLLAMA_BASE_URL=http://localhost:11434
+
+  第三步：取消 llm_service.py 中的注释
+
+  打开 backend/app/services/llm_service.py，找到 _call_ollama 方法里的 TODO 块，把那段 import httpx
+  开头的代码取消注释，同时删掉下面那行 raise NotImplementedError。
+
+  第四步：安装 LangChain（可选，用于更高级的对话链）
+
+  pip install langchain langchain-community langchain-chroma
+
+  然后取消 requirements.txt 里三行 langchain 的注释。
+
+  第五步：重启后端
+
+  uvicorn app.main:app --reload --port 8080
+
+  前端会自动检测 LLM 状态（通过 /api/v1/chat/health/llm 接口），绿色状态栏出现即表示接入成功。
+
+  ---
+  验证方式： 浏览器访问 http://localhost:8080/api/v1/chat/health/llm，返回 "status": "ok" 即成功。

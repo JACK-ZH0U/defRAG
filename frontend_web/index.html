@@ -1,0 +1,1533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业知识库</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --primary:#2C5F2E; --primary-l:#3D7A35; --primary-d:#1B3F1D;
+  --gold:#C4922A;    --gold-l:#D4A847;
+  --bg:#F7F5F0;      --surface:#FFFFFF;
+  --text:#1A1A1A;    --muted:#6B7280;
+  --border:#E5DFD0;
+  --red:#EF4444;     --green:#22C55E; --yellow:#F59E0B;
+  --sidebar-w:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif}
+input,textarea,select,button{font-family:inherit;font-size:14px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* ── Login ── */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--primary-d) 0%,var(--primary) 60%,var(--primary-l) 100%)}
+.login-card{background:var(--surface);border-radius:16px;padding:40px;width:100%;max-width:400px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .icon{font-size:48px;display:block;margin-bottom:8px}
+.login-logo h1{font-size:22px;color:var(--primary)}
+.login-logo p{font-size:13px;color:var(--muted);margin-top:4px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:6px}
+.form-group input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:8px;outline:none;transition:.2s}
+.form-group input:focus{border-color:var(--primary)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;border:none;cursor:pointer;font-weight:500;font-size:14px;transition:.15s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-l)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-gold{background:var(--gold);color:#fff}
+.btn-gold:hover{background:var(--gold-l)}
+.btn-outline{background:transparent;color:var(--primary);border:1.5px solid var(--primary)}
+.btn-outline:hover{background:var(--primary);color:#fff}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg)}
+.btn-danger{background:transparent;color:var(--red);border:1px solid #fca5a5}
+.btn-danger:hover{background:#fef2f2}
+.btn-sm{padding:6px 12px;font-size:13px}
+.btn-full{width:100%}
+.error-msg{background:#fef2f2;color:var(--red);padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px}
+
+/* ── Layout ── */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sidebar-w);min-height:100vh;background:var(--primary-d);display:flex;flex-direction:column;flex-shrink:0;position:fixed;top:0;left:0;bottom:0;z-index:100}
+.sidebar-logo{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo .s-icon{font-size:28px}
+.sidebar-logo .s-name{font-size:15px;font-weight:600;color:#fff;margin-top:4px;line-height:1.3}
+.sidebar-logo .s-sub{font-size:14px;color:rgba(255,255,255,.7);margin-top:4px}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,.7);font-size:14px;font-weight:500;transition:.15s;margin-bottom:2px}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.15);color:#fff}
+.nav-item .nav-icon{font-size:16px;width:20px;text-align:center}
+.sidebar-footer{padding:12px 8px;border-top:1px solid rgba(255,255,255,.1)}
+.user-info{padding:10px 12px;border-radius:8px;cursor:pointer;transition:.15s}
+.user-info:hover{background:rgba(255,255,255,.08)}
+.user-name{font-size:13px;font-weight:600;color:#fff}
+.user-role{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.main{margin-left:var(--sidebar-w);flex:1;min-height:100vh;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-size:17px;font-weight:600;color:var(--primary)}
+.page{flex:1;padding:24px}
+
+/* ── Cards / Stats ── */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border-radius:12px;padding:20px;border:1px solid var(--border)}
+.stat-card .s-val{font-size:28px;font-weight:700;color:var(--primary);font-family:'Fraunces',serif}
+.stat-card .s-lbl{font-size:13px;color:var(--muted);margin-top:4px}
+.card{background:var(--surface);border-radius:12px;border:1px solid var(--border)}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-header h3{font-size:15px;font-weight:600}
+.card-body{padding:20px}
+
+/* ── Table ── */
+.table{width:100%;border-collapse:collapse;font-size:14px}
+.table th{text-align:left;padding:10px 14px;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border)}
+.table td{padding:12px 14px;border-bottom:1px solid var(--bg);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:#fafaf8}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.badge-green{background:#dcfce7;color:#16a34a}
+.badge-yellow{background:#fef9c3;color:#a16207}
+.badge-red{background:#fee2e2;color:#dc2626}
+.badge-blue{background:#dbeafe;color:#1d4ed8}
+.badge-gray{background:#f3f4f6;color:#6b7280}
+
+/* ── Chat (Claude-style) ── */
+.chat-page{position:relative;height:calc(100vh - 56px);background:#fff;display:flex;flex-direction:column;overflow:hidden}
+.chat-scroll{flex:1;overflow-y:auto;padding-bottom:180px}
+.chat-inner{max-width:760px;margin:0 auto;padding:32px 24px 0}
+.chat-welcome{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;text-align:center;padding:40px}
+.chat-welcome .w-icon{font-size:52px;margin-bottom:16px}
+.chat-welcome h2{font-size:24px;color:var(--primary);margin-bottom:8px}
+.chat-welcome p{color:var(--muted);font-size:15px;line-height:1.6;max-width:440px}
+.chat-welcome .w-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:24px}
+.w-chip{padding:8px 16px;border:1px solid var(--border);border-radius:20px;font-size:13px;color:var(--text);cursor:pointer;transition:.15s;background:#fff}
+.w-chip:hover{border-color:var(--primary);color:var(--primary);background:#f0f7f0}
+.msg-group{display:flex;flex-direction:column;gap:0;margin-bottom:28px}
+.msg-row{display:flex;gap:12px;align-items:flex-start}
+.msg-row.user-row{justify-content:flex-end}
+.msg-row.ai-row{justify-content:flex-start}
+.ai-avatar{width:28px;height:28px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;margin-top:2px}
+.user-bubble{background:#f4f4f4;color:var(--text);padding:12px 18px;border-radius:18px 18px 4px 18px;font-size:15px;line-height:1.65;max-width:85%;white-space:pre-wrap;word-break:break-word}
+.ai-bubble{font-size:15px;line-height:1.75;color:var(--text);max-width:calc(100% - 40px);white-space:pre-wrap;word-break:break-word;padding:4px 0}
+.ai-hint{font-size:12px;color:var(--muted);margin-top:6px;padding-left:40px}
+.sources-wrap{margin-top:10px;padding-left:40px}
+.sources-toggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;padding:4px 10px;border-radius:6px;border:1px solid var(--border);background:#fafaf8;transition:.15s}
+.sources-toggle:hover{background:var(--bg);color:var(--primary)}
+.sources-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.source-chip{font-size:12px;color:var(--muted);background:#f9f8f5;border:1px solid var(--border);border-radius:6px;padding:5px 10px}
+.thinking-row{display:flex;align-items:center;gap:12px;padding:4px 0;margin-bottom:28px}
+.dot{width:8px;height:8px;border-radius:50%;background:#ccc;animation:pulse 1.2s infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,60%,100%{opacity:.3;transform:scale(.8)}30%{opacity:1;transform:scale(1)}}
+/* fixed input area */
+.chat-input-area{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(to top,#fff 80%,transparent);padding:12px 24px 20px}
+.chat-input-inner{max-width:760px;margin:0 auto}
+.kb-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+.kb-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--muted);transition:.15s;user-select:none}
+.kb-chip:hover{border-color:var(--primary-l);color:var(--primary)}
+.kb-chip.selected{background:#e8f5e9;border-color:var(--primary);color:var(--primary);font-weight:500}
+.kb-chip-label{font-size:11px;color:var(--muted)}
+.input-box{display:flex;align-items:flex-end;gap:10px;background:#fff;border:1.5px solid #e0e0e0;border-radius:16px;padding:12px 14px;box-shadow:0 2px 12px rgba(0,0,0,.06);transition:.2s}
+.input-box:focus-within{border-color:var(--primary);box-shadow:0 2px 16px rgba(44,95,46,.12)}
+.input-box textarea{flex:1;border:none;outline:none;resize:none;font-size:15px;background:transparent;min-height:24px;max-height:160px;line-height:1.6;color:var(--text)}
+.input-box textarea::placeholder{color:#bbb}
+.input-opts{display:flex;align-items:center;gap:6px;margin-bottom:2px}
+.opt-select{border:none;outline:none;background:transparent;font-size:12px;color:var(--muted);cursor:pointer;padding:2px 4px}
+.send-btn{width:34px;height:34px;border-radius:10px;background:var(--primary);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s;color:#fff;font-size:16px}
+.send-btn:hover{background:var(--primary-l)}
+.send-btn:disabled{background:#d0d0d0;cursor:not-allowed}
+
+/* ── Upload ── */
+.drop-zone{border:2px dashed var(--border);border-radius:12px;padding:40px;text-align:center;cursor:pointer;transition:.2s;background:var(--bg)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--primary);background:#f0f7f0}
+.drop-zone .dz-icon{font-size:40px;margin-bottom:12px}
+.drop-zone p{color:var(--muted);font-size:14px}
+.drop-zone strong{color:var(--primary)}
+.progress-bar{height:6px;background:var(--bg);border-radius:3px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;background:var(--primary);transition:width .3s;border-radius:3px}
+
+/* ── Forms ── */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{background:var(--surface);border-radius:16px;padding:28px;width:100%;max-width:460px;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal h3{margin-bottom:20px;font-size:17px}
+.row{display:flex;gap:12px}
+.row .form-group{flex:1}
+.settings-bar{display:flex;align-items:center;gap:10px;background:var(--surface);border-radius:10px;padding:10px 14px;border:1px solid var(--border);margin-bottom:16px}
+.settings-bar input{border:none;outline:none;background:transparent;font-size:14px;flex:1}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.15);animation:slide-in .2s ease}
+.toast-success{background:#16a34a}
+.toast-error{background:var(--red)}
+.toast-info{background:var(--primary)}
+@keyframes slide-in{from{transform:translateX(60px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── Misc ── */
+.empty{text-align:center;padding:48px;color:var(--muted)}
+.empty .e-icon{font-size:40px;margin-bottom:12px}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}
+.mt-16{margin-top:16px}.mb-16{margin-bottom:16px}.mb-8{margin-bottom:8px}
+.text-sm{font-size:13px}.text-muted{color:var(--muted)}
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Chat session panel ── */
+.chat-layout{display:flex;height:calc(100vh - 56px);overflow:hidden}
+.session-panel{width:220px;background:#f9f8f5;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.session-panel-header{padding:12px 12px 8px;border-bottom:1px solid var(--border)}
+.session-list{flex:1;overflow-y:auto;padding:6px}
+.session-item{padding:9px 10px;border-radius:8px;cursor:pointer;margin-bottom:2px;transition:.15s;border:1px solid transparent}
+.session-item:hover{background:#fff;border-color:var(--border)}
+.session-item.active{background:#fff;border-color:var(--primary);box-shadow:0 1px 4px rgba(44,95,46,.08)}
+.session-item .s-title{font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-item .s-date{font-size:11px;color:var(--muted);margin-top:2px}
+.chat-main{flex:1;position:relative;display:flex;flex-direction:column;overflow:hidden;background:#fff}
+
+/* ── History page ── */
+.history-msg{padding:12px 16px;border-radius:10px;margin-bottom:8px;font-size:14px;line-height:1.6}
+.history-msg.user{background:#f4f4f4;align-self:flex-end;max-width:80%}
+.history-msg.assistant{background:#f0f7f0;border:1px solid #d4ead5;max-width:90%}
+.history-thread{display:flex;flex-direction:column;gap:4px;padding:16px;max-height:500px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;background:#fafaf8}
+
+/* ── Preview modal ── */
+.preview-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.preview-container{background:#fff;border-radius:12px;width:100%;max-width:900px;height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.3)}
+.preview-header{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.preview-body{flex:1;overflow:hidden}
+.preview-body iframe{width:100%;height:100%;border:none}
+
+/* ── Data source ── */
+.ds-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:12px;display:flex;align-items:center;gap:16px}
+.ds-card .ds-icon{font-size:28px;flex-shrink:0}
+.ds-card .ds-info{flex:1;min-width:0}
+.ds-card .ds-name{font-size:15px;font-weight:600}
+.ds-card .ds-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.ds-card .ds-actions{display:flex;gap:6px;flex-shrink:0}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.status-dot.success{background:var(--green)}
+.status-dot.syncing{background:var(--yellow);animation:pulse 1s infinite}
+.status-dot.failed{background:var(--red)}
+.status-dot.never{background:#ccc}
+
+/* ── Stats charts ── */
+.chart-wrap{position:relative;height:240px}
+.trend-label{font-size:11px;color:var(--muted);margin-top:6px;text-align:center}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef,useCallback}=React;
+
+/* ══ CONFIG (可在此修改公司信息) ══ */
+const DEFAULT_CONFIG={
+  companyName:"广东新志密封技术有限公司",
+  systemName:"企业知识库",
+  logoEmoji:"📚",
+  logoImageUrl:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAVIAAACmCAYAAACIoQdUAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGvmlUWHRYTUw6Y29tLmFkb2JlLnhtcAAAAAAAPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS42LWMxNDggNzkuMTY0MDM2LCAyMDE5LzA4LzEzLTAxOjA2OjU3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXA9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC8iIHhtbG5zOmRjPSJodHRwOi8vcHVybC5vcmcvZGMvZWxlbWVudHMvMS4xLyIgeG1sbnM6cGhvdG9zaG9wPSJodHRwOi8vbnMuYWRvYmUuY29tL3Bob3Rvc2hvcC8xLjAvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RFdnQ9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZUV2ZW50IyIgeG1wOkNyZWF0b3JUb29sPSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoV2luZG93cykiIHhtcDpDcmVhdGVEYXRlPSIyMDIwLTEyLTI4VDE3OjM4OjM0KzA4OjAwIiB4bXA6TW9kaWZ5RGF0ZT0iMjAyNC0xMi0yNlQxMDowNDowMSswODowMCIgeG1wOk1ldGFkYXRhRGF0ZT0iMjAyNC0xMi0yNlQxMDowNDowMSswODowMCIgZGM6Zm9ybWF0PSJpbWFnZS9wbmciIHBob3Rvc2hvcDpDb2xvck1vZGU9IjMiIHBob3Rvc2hvcDpJQ0NQcm9maWxlPSJzUkdCIElFQzYxOTY2LTIuMSIgeG1wTU06SW5zdGFuY2VJRD0ieG1wLmlpZDo0Y2U5MWRmNS05MTRkLTc3NGMtYmUzOS0yZThkODRmZTQ5MDkiIHhtcE1NOkRvY3VtZW50SUQ9ImFkb2JlOmRvY2lkOnBob3Rvc2hvcDpmN2YzYzc2MC0zNWExLTE3NDAtYTg0Yi01YWZhZmZiNThhY2QiIHhtcE1NOk9yaWdpbmFsRG9jdW1lbnRJRD0ieG1wLmRpZDpiNjQ3NjFjZi1iZGU5LWE3NGYtODlmOC0zZWMzNDY1Y2QzNDciPiA8eG1wTU06SGlzdG9yeT4gPHJkZjpTZXE+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJjcmVhdGVkIiBzdEV2dDppbnN0YW5jZUlEPSJ4bXAuaWlkOmI2NDc2MWNmLWJkZTktYTc0Zi04OWY4LTNlYzM0NjVjZDM0NyIgc3RFdnQ6d2hlbj0iMjAyMC0xMi0yOFQxNzozODozNCswODowMCIgc3RFdnQ6c29mdHdhcmVBZ2VudD0iQWRvYmUgUGhvdG9zaG9wIDIxLjAgKFdpbmRvd3MpIi8+IDxyZGY6bGkgc3RFdnQ6YWN0aW9uPSJzYXZlZCIgc3RFdnQ6aW5zdGFuY2VJRD0ieG1wLmlpZDpjNzhiZjRlYy0yZTFmLTJhNDktODk5MC0wZDc0ZjNkOTk3ODgiIHN0RXZ0OndoZW49IjIwMjQtMDYtMTFUMTU6MTA6NTArMDg6MDAiIHN0RXZ0OnNvZnR3YXJlQWdlbnQ9IkFkb2JlIFBob3Rvc2hvcCAyMS4wIChXaW5kb3dzKSIgc3RFdnQ6Y2hhbmdlZD0iLyIvPiA8cmRmOmxpIHN0RXZ0OmFjdGlvbj0ic2F2ZWQiIHN0RXZ0Omluc3RhbmNlSUQ9InhtcC5paWQ6NGNlOTFkZjUtOTE0ZC03NzRjLWJlMzktMmU4ZDg0ZmU0OTA5IiBzdEV2dDp3aGVuPSIyMDI0LTEyLTI2VDEwOjA0OjAxKzA4OjAwIiBzdEV2dDpzb2Z0d2FyZUFnZW50PSJBZG9iZSBQaG90b3Nob3AgMjEuMCAoV2luZG93cykiIHN0RXZ0OmNoYW5nZWQ9Ii8iLz4gPC9yZGY6U2VxPiA8L3htcE1NOkhpc3Rvcnk+IDwvcmRmOkRlc2NyaXB0aW9uPiA8L3JkZjpSREY+IDwveDp4bXBtZXRhPiA8P3hwYWNrZXQgZW5kPSJyIj8+v43nrAAAR45JREFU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",
+  apiBase:`${location.protocol}//${location.hostname}:8080/api/v1`,
+};
+
+/* ══ API ══ */
+let _onUnauthorized=null;
+function makeApi(base,getToken){
+  const h=()=>({Authorization:`Bearer ${getToken()}`,'Content-Type':'application/json'});
+  const hf=()=>({Authorization:`Bearer ${getToken()}`});
+  const ok=async r=>{
+    if(r.status===401){_onUnauthorized&&_onUnauthorized();throw new Error('登录已过期，请重新登录');}
+    if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.detail||`HTTP ${r.status}`)}
+    return r.status===204?true:r.json();
+  };
+  return{
+    login:(email,password)=>fetch(`${base}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}).then(ok),
+    getKBs:()=>fetch(`${base}/knowledge-bases/`,{headers:h()}).then(ok),
+    createKB:d=>fetch(`${base}/knowledge-bases/`,{method:'POST',headers:h(),body:JSON.stringify(d)}).then(ok),
+    deleteKB:id=>fetch(`${base}/knowledge-bases/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    getCats:()=>fetch(`${base}/categories/`,{headers:h()}).then(ok),
+    createCat:d=>fetch(`${base}/categories/`,{method:'POST',headers:h(),body:JSON.stringify(d)}).then(ok),
+    deleteCat:id=>fetch(`${base}/categories/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    getDocs:(kbId)=>fetch(`${base}/documents/${kbId?`?kb_id=${kbId}`:''}`,{headers:h()}).then(ok),
+    getDocFileUrl:id=>`${base}/documents/${id}/file`,
+    uploadDoc:(kbId,file,onProg)=>{
+      const fd=new FormData();fd.append('file',file);
+      return new Promise((res,rej)=>{
+        const xhr=new XMLHttpRequest();
+        xhr.open('POST',`${base}/documents/upload?kb_id=${kbId}`);
+        xhr.setRequestHeader('Authorization',`Bearer ${getToken()}`);
+        if(onProg)xhr.upload.onprogress=e=>e.lengthComputable&&onProg(e.loaded/e.total*100);
+        xhr.onload=()=>xhr.status<300?res(JSON.parse(xhr.responseText)):rej(new Error(JSON.parse(xhr.responseText)?.detail||'上传失败'));
+        xhr.onerror=()=>rej(new Error('网络错误'));
+        xhr.send(fd);
+      });
+    },
+    deleteDoc:id=>fetch(`${base}/documents/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    chat:(data,sessionId)=>fetch(`${base}/chat/query${sessionId?`?session_id=${sessionId}`:''}`,{method:'POST',headers:h(),body:JSON.stringify(data)}).then(ok),
+    getUsers:()=>fetch(`${base}/users/`,{headers:h()}).then(ok),
+    createUser:d=>fetch(`${base}/auth/register`,{method:'POST',headers:h(),body:JSON.stringify(d)}).then(ok),
+    updateUser:(id,d)=>fetch(`${base}/users/${id}`,{method:'PUT',headers:h(),body:JSON.stringify(d)}).then(ok),
+    deleteUser:id=>fetch(`${base}/users/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    // 对话历史
+    getSessions:()=>fetch(`${base}/history/sessions`,{headers:h()}).then(ok),
+    createSession:d=>fetch(`${base}/history/sessions`,{method:'POST',headers:h(),body:JSON.stringify(d)}).then(ok),
+    getSession:id=>fetch(`${base}/history/sessions/${id}`,{headers:h()}).then(ok),
+    deleteSession:id=>fetch(`${base}/history/sessions/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    // 统计
+    getStatsOverview:()=>fetch(`${base}/stats/overview`,{headers:h()}).then(ok),
+    getDailyQueries:()=>fetch(`${base}/stats/queries/daily`,{headers:h()}).then(ok),
+    getTopQueries:()=>fetch(`${base}/stats/queries/top`,{headers:h()}).then(ok),
+    getKBUsage:()=>fetch(`${base}/stats/kbs/usage`,{headers:h()}).then(ok),
+    // 分类
+    updateCat:(id,d)=>fetch(`${base}/categories/${id}`,{method:'PUT',headers:h(),body:JSON.stringify(d)}).then(ok),
+    // 权限
+    getMyPermissions:()=>fetch(`${base}/auth/me/permissions`,{headers:h()}).then(ok),
+    getAllPermissions:()=>fetch(`${base}/categories/permissions/all`,{headers:h()}).then(ok),
+    grantPermission:(catId,userId,p)=>{const qs=new URLSearchParams({user_id:userId,can_read:p.can_read,can_write:p.can_write,can_delete:p.can_delete,can_manage:p.can_manage});return fetch(`${base}/categories/${catId}/permissions?${qs}`,{method:'POST',headers:hf()}).then(ok);},
+    revokePermission:(catId,userId)=>fetch(`${base}/categories/${catId}/permissions/${userId}`,{method:'DELETE',headers:hf()}).then(ok),
+    // 数据源
+    getDataSources:()=>fetch(`${base}/datasources/`,{headers:h()}).then(ok),
+    createDataSource:d=>fetch(`${base}/datasources/`,{method:'POST',headers:h(),body:JSON.stringify(d)}).then(ok),
+    updateDataSource:(id,d)=>fetch(`${base}/datasources/${id}`,{method:'PUT',headers:h(),body:JSON.stringify(d)}).then(ok),
+    deleteDataSource:id=>fetch(`${base}/datasources/${id}`,{method:'DELETE',headers:h()}).then(ok),
+    testDataSource:id=>fetch(`${base}/datasources/${id}/test`,{method:'POST',headers:h()}).then(ok),
+    syncDataSource:id=>fetch(`${base}/datasources/${id}/sync`,{method:'POST',headers:h()}).then(ok),
+  };
+}
+
+/* ══ Toast ══ */
+let _addToast=null;
+function ToastProvider(){
+  const[toasts,setToasts]=useState([]);
+  _addToast=(msg,type='success')=>{
+    const id=Date.now();
+    setToasts(p=>[...p,{id,msg,type}]);
+    setTimeout(()=>setToasts(p=>p.filter(t=>t.id!==id)),3000);
+  };
+  return <div className="toast-wrap">{toasts.map(t=><div key={t.id} className={`toast toast-${t.type}`}>{t.msg}</div>)}</div>;
+}
+const toast=(msg,type)=>_addToast&&_addToast(msg,type);
+
+/* ══ Login ══ */
+function LoginPage({onLogin,cfg}){
+  const[email,setEmail]=useState('');
+  const[pwd,setPwd]=useState('');
+  const[err,setErr]=useState('');
+  const[loading,setLoading]=useState(false);
+  const api=makeApi(cfg.apiBase,()=>'');
+  const submit=async e=>{
+    e.preventDefault();setErr('');setLoading(true);
+    try{const r=await api.login(email,pwd);onLogin(r);}
+    catch(e){setErr(e.message||'登录失败，请检查邮箱和密码');}
+    finally{setLoading(false);}
+  };
+  return(
+    <div className="login-wrap">
+      <div className="login-card">
+        <div className="login-logo">
+          {cfg.logoImageUrl?<img src={cfg.logoImageUrl} style={{width:56,height:56,borderRadius:12,objectFit:'contain'}} alt="logo"/>:<span className="icon">{cfg.logoEmoji}</span>}
+          <h1>{cfg.systemName}</h1>
+          <p>{cfg.companyName} · 内部知识库</p>
+        </div>
+        {err&&<div className="error-msg">{err}</div>}
+        <form onSubmit={submit}>
+          <div className="form-group"><label>邮箱</label><input type="text" value={email} onChange={e=>setEmail(e.target.value)} placeholder="your@company.com" required/></div>
+          <div className="form-group"><label>密码</label><input type="password" value={pwd} onChange={e=>setPwd(e.target.value)} placeholder="••••••••" required/></div>
+          <button className="btn btn-primary btn-full" type="submit" disabled={loading}>{loading?'登录中...':'登 录'}</button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+/* ══ Sidebar ══ */
+const ROLE_MAP={super_admin:'超级管理员',category_admin:'分类管理员',member:'普通成员',guest:'访客'};
+function Sidebar({page,setPage,user,onLogout,cfg}){
+  const isAdmin=user?.role==='super_admin';
+  const isMgr=isAdmin||user?.role==='category_admin';
+  const nav=[
+    {id:'chat',icon:'💬',label:'智能问答'},
+    {id:'history',icon:'🕐',label:'对话历史'},
+    {id:'kb',icon:'📚',label:'知识库'},
+    {id:'docs',icon:'📄',label:'文档管理'},
+    {id:'analytics',icon:'📊',label:'数据统计'},
+    ...(isMgr?[{id:'datasource',icon:'🗄️',label:'数据源'}]:[]),
+    ...(isAdmin?[{id:'admin',icon:'⚙️',label:'管理后台'}]:[]),
+  ];
+  return(
+    <div className="sidebar">
+      <div className="sidebar-logo">
+        {cfg.logoImageUrl
+          ?<img src={cfg.logoImageUrl} style={{width:'100%',maxHeight:80,borderRadius:6,objectFit:'contain',display:'block',marginBottom:8}} alt=""/>
+          :<div className="s-icon">{cfg.logoEmoji}</div>}
+        <div className="s-name">{cfg.systemName}</div>
+        <div className="s-sub">{cfg.companyName}</div>
+      </div>
+      <nav className="sidebar-nav">
+        {nav.map(n=>(
+          <div key={n.id} className={`nav-item${page===n.id?' active':''}`} onClick={()=>setPage(n.id)}>
+            <span className="nav-icon">{n.icon}</span>{n.label}
+          </div>
+        ))}
+      </nav>
+      <div className="sidebar-footer">
+        <div className="user-info" onClick={onLogout} title="点击退出登录">
+          <div className="user-name">👤 {user?.full_name}</div>
+          <div className="user-role">{ROLE_MAP[user?.role]||user?.role}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ Chat (Claude-style) ══ */
+const SUGGESTIONS=['这份文件的主要内容是什么？','帮我总结一下相关规定','有哪些需要注意的事项？','请列举关键流程步骤'];
+function ChatPage({api}){
+  const[kbs,setKbs]=useState([]);
+  const[cats,setCats]=useState([]);
+  const[selKbs,setSelKbs]=useState([]);
+  const[autoKb,setAutoKb]=useState(true);   // true = 自动搜索全部有权限的知识库
+  const[msgs,setMsgs]=useState([]);
+  const[input,setInput]=useState('');
+  const[loading,setLoading]=useState(false);
+  const[topK,setTopK]=useState('auto');
+  const[mode,setMode]=useState('rag');
+  const[openSrc,setOpenSrc]=useState({});
+  const[sessions,setSessions]=useState([]);
+  const[curSessionId,setCurSessionId]=useState(null);
+  const endRef=useRef();
+  const taRef=useRef();
+
+  useEffect(()=>{
+    // getKBs() 后端已按权限过滤，只返回当前用户有权访问的知识库
+    api.getKBs().then(ks=>{setKbs(ks);setSelKbs(ks.map(k=>k.id));}).catch(()=>{});
+    api.getCats().then(setCats).catch(()=>{});
+    api.getSessions().then(setSessions).catch(()=>{});
+  },[]);
+  useEffect(()=>{endRef.current?.scrollIntoView({behavior:'smooth'})},[msgs,loading]);
+
+  const autoResize=()=>{const t=taRef.current;if(!t)return;t.style.height='auto';t.style.height=Math.min(t.scrollHeight,160)+'px';};
+
+  const newSession=()=>{setMsgs([]);setCurSessionId(null);};
+
+  const loadSession=async(s)=>{
+    try{
+      const detail=await api.getSession(s.id);
+      const msgs=(detail.messages||[]).map(m=>({
+        role:m.role==='assistant'?'ai':m.role,
+        content:m.content,
+        sources:JSON.parse(m.sources||'[]').map(x=>({original_filename:x.filename,chunk_index:x.chunk,score:x.score})),
+        llm:true,
+      }));
+      setMsgs(msgs);
+      setCurSessionId(s.id);
+      const kbIds=JSON.parse(s.kb_ids||'[]');
+      if(kbIds.length)setSelKbs(kbIds);
+    }catch(e){toast('加载会话失败','error');}
+  };
+
+  const delSession=async(e,id)=>{
+    e.stopPropagation();
+    try{await api.deleteSession(id);setSessions(p=>p.filter(s=>s.id!==id));if(curSessionId===id)newSession();}
+    catch(er){toast(er.message,'error');}
+  };
+
+  const send=async(q)=>{
+    const text=(q||input).trim();
+    if(!text||loading)return;
+    // 自动模式用全部有权限的 KB；手动模式用用户选择的 KB
+    const activeKbs=autoKb?kbs.map(k=>k.id):selKbs;
+    if(!activeKbs.length){toast(kbs.length===0?'暂无可访问的知识库':'请至少选择一个知识库','error');return;}
+    setInput('');if(taRef.current)taRef.current.style.height='auto';
+    setMsgs(p=>[...p,{role:'user',content:text}]);
+    setLoading(true);
+
+    // 首条消息时自动创建会话
+    let sid=curSessionId;
+    if(!sid){
+      try{
+        const s=await api.createSession({title:text.slice(0,50),kb_ids:activeKbs});
+        sid=s.id;setCurSessionId(s.id);
+        setSessions(p=>[s,...p]);
+      }catch(_){}
+    }
+
+    try{
+      const autoK=text.length<=30?5:text.length<=80?8:12;
+      const resolvedK=topK==='auto'?autoK:topK;
+      const r=await api.chat({query:text,knowledge_base_ids:activeKbs,mode,top_k:resolvedK},sid);
+      setMsgs(p=>[...p,{role:'ai',content:r.answer,sources:r.sources||[],llm:r.llm_enabled}]);
+      // 刷新会话列表标题
+      if(sid)api.getSessions().then(setSessions).catch(()=>{});
+    }catch(e){setMsgs(p=>[...p,{role:'ai',content:`出错了：${e.message}`,sources:[]}]);}
+    finally{setLoading(false);}
+  };
+
+  const kbOpts=kbs.map(k=>{const c=cats.find(c=>c.id===k.category_id);return{...k,catName:c?.name||''}});
+  const fmtDate=d=>{const dt=new Date(d);return`${dt.getMonth()+1}/${dt.getDate()} ${dt.getHours()}:${String(dt.getMinutes()).padStart(2,'0')}`;};
+
+  return(
+    <div className="chat-layout">
+      {/* 左侧会话面板 */}
+      <div className="session-panel">
+        <div className="session-panel-header">
+          <button className="btn btn-primary btn-sm btn-full" onClick={newSession}>＋ 新对话</button>
+        </div>
+        <div className="session-list">
+          {sessions.length===0&&<p style={{fontSize:12,color:'var(--muted)',padding:'12px 8px'}}>暂无历史会话</p>}
+          {sessions.map(s=>(
+            <div key={s.id} className={`session-item${curSessionId===s.id?' active':''}`} onClick={()=>loadSession(s)}>
+              <div className="s-title">{s.title||'无标题会话'}</div>
+              <div className="s-date" style={{display:'flex',justifyContent:'space-between'}}>
+                <span>{fmtDate(s.updated_at)}</span>
+                <span style={{cursor:'pointer',color:'var(--red)',opacity:.6}} onClick={e=>delSession(e,s.id)}>×</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* 右侧聊天区 */}
+      <div className="chat-main">
+        <div className="chat-scroll">
+          <div className="chat-inner">
+            {msgs.length===0&&(
+              <div className="chat-welcome">
+                <div className="w-icon">💬</div>
+                <h2>有什么可以帮您？</h2>
+                <p>从知识库中检索信息，获取智能回答。<br/>选择下方知识库后开始提问。</p>
+                <div className="w-chips">
+                  {SUGGESTIONS.map(s=><div key={s} className="w-chip" onClick={()=>send(s)}>{s}</div>)}
+                </div>
+              </div>
+            )}
+            {msgs.map((m,i)=>(
+              <div key={i} className="msg-group">
+                {m.role==='user'?(
+                  <div className="msg-row user-row"><div className="user-bubble">{m.content}</div></div>
+                ):(
+                  <div style={{display:'flex',flexDirection:'column'}}>
+                    <div className="msg-row ai-row">
+                      <div className="ai-avatar">AI</div>
+                      <div className="ai-bubble">{m.content}</div>
+                    </div>
+                    {!m.llm&&<div className="ai-hint">ℹ️ 纯检索模式 · 以上为文档原文摘要</div>}
+                    {m.sources?.length>0&&(
+                      <div className="sources-wrap">
+                        <button className="sources-toggle" onClick={()=>setOpenSrc(p=>({...p,[i]:!p[i]}))}>
+                          📎 参考来源 {m.sources.length} 条 {openSrc[i]?'▲':'▼'}
+                        </button>
+                        {openSrc[i]&&(
+                          <div className="sources-list">
+                            {m.sources.map((s,j)=>(
+                              <div key={j} className="source-chip">
+                                📄 {s.original_filename} · 片段 {s.chunk_index} · 相关度 {(s.score*100).toFixed(0)}%
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+            {loading&&(
+              <div className="thinking-row">
+                <div className="ai-avatar">AI</div>
+                <div style={{display:'flex',gap:5,alignItems:'center',paddingLeft:4}}>
+                  <div className="dot"/><div className="dot"/><div className="dot"/>
+                </div>
+              </div>
+            )}
+            <div ref={endRef}/>
+          </div>
+        </div>
+        <div className="chat-input-area">
+          <div className="chat-input-inner">
+            <div className="kb-chips">
+              <span className="kb-chip-label">知识库：</span>
+              {/* 自动/手动切换按钮 */}
+              <div
+                onClick={()=>setAutoKb(v=>!v)}
+                style={{display:'inline-flex',alignItems:'center',gap:5,padding:'3px 10px',borderRadius:20,fontSize:12,fontWeight:500,cursor:'pointer',userSelect:'none',
+                  background:autoKb?'var(--primary)':'var(--bg)',
+                  color:autoKb?'#fff':'var(--muted)',
+                  border:`1.5px solid ${autoKb?'var(--primary)':'var(--border)'}`,
+                  marginRight:6,flexShrink:0}}>
+                {autoKb?'🤖 自动':'✋ 手动'}
+              </div>
+              {autoKb
+                ? <span style={{fontSize:12,color:'var(--muted)'}}>
+                    {kbOpts.length===0?'暂无可访问的知识库':`自动搜索全部 ${kbOpts.length} 个知识库`}
+                  </span>
+                : kbOpts.length===0
+                  ? <span style={{fontSize:12,color:'var(--muted)'}}>暂无知识库</span>
+                  : kbOpts.map(k=>(
+                      <div key={k.id} className={`kb-chip${selKbs.includes(k.id)?' selected':''}`}
+                        onClick={()=>setSelKbs(p=>p.includes(k.id)?p.filter(i=>i!==k.id):[...p,k.id])}>
+                        {k.name}
+                      </div>
+                    ))
+              }
+            </div>
+            <div className="input-box">
+              <div style={{flex:1,display:'flex',flexDirection:'column',gap:6}}>
+                <textarea ref={taRef} value={input} onChange={e=>{setInput(e.target.value);autoResize();}}
+                  onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}}
+                  placeholder="输入问题… Enter 发送，Shift+Enter 换行" rows={1}/>
+                <div className="input-opts">
+                  <select className="opt-select" value={mode} onChange={e=>setMode(e.target.value)}>
+                    <option value="rag">🤖 智能问答</option>
+                    <option value="hybrid">⚡ 混合检索</option>
+                    <option value="keyword">🔍 关键词搜索</option>
+                  </select>
+                  <select className="opt-select" value={topK} onChange={e=>setTopK(e.target.value==='auto'?'auto':+e.target.value)}>
+                    <option value="auto">🔢 自动</option>
+                    {[3,5,10,15,20].map(n=><option key={n} value={n}>返回 {n} 条</option>)}
+                  </select>
+                </div>
+              </div>
+              <button className="send-btn" onClick={()=>send()} disabled={loading||!input.trim()}>↑</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ Knowledge Base ══ */
+function KBPage({api,user}){
+  const[cats,setCats]=useState([]);
+  const[kbs,setKbs]=useState([]);
+  const[showCatModal,setShowCatModal]=useState(false);
+  const[showKBModal,setShowKBModal]=useState(false);
+  const[editCat,setEditCat]=useState(null);
+  const isAdmin=user?.role==='super_admin';
+  const isMgr=isAdmin||user?.role==='category_admin';
+  const load=()=>{api.getCats().then(setCats).catch(()=>{});api.getKBs().then(setKbs).catch(()=>{})};
+  useEffect(load,[]);
+  return(
+    <div>
+      <div className="flex justify-between items-center mb-16">
+        <h2 style={{fontSize:20}}>知识库管理</h2>
+        {isMgr&&<div className="flex gap-8">
+          {isAdmin&&<button className="btn btn-outline btn-sm" onClick={()=>setShowCatModal(true)}>+ 新建分类</button>}
+          <button className="btn btn-primary btn-sm" onClick={()=>setShowKBModal(true)}>+ 新建知识库</button>
+        </div>}
+      </div>
+      {cats.map(cat=>{
+        const catKbs=kbs.filter(k=>k.category_id===cat.id);
+        return(
+          <div key={cat.id} className="card mb-16">
+            <div className="card-header">
+              <div>
+                <h3>{cat.name}
+                  {(cat.department?.length>0)&&cat.department.map(d=><span key={d} className="badge badge-blue" style={{fontSize:11,marginLeft:4}}>🏢 {d}</span>)}
+                  {cat.is_public&&<span className="badge badge-green" style={{fontSize:11,marginLeft:6}}>公开</span>}
+                </h3>
+                <span className="text-sm text-muted">{cat.description||'暂无描述'} · {catKbs.length} 个知识库</span>
+              </div>
+              {isAdmin&&<div className="flex gap-8">
+                <button className="btn btn-ghost btn-sm" onClick={()=>setEditCat(cat)}>编辑</button>
+                <button className="btn btn-danger btn-sm" onClick={async()=>{if(confirm(`删除分类"${cat.name}"？`)){try{await api.deleteCat(cat.id);toast('分类已删除');load();}catch(e){toast(e.message,'error');}}}}>删除</button>
+              </div>}
+            </div>
+            <div className="card-body">
+              {catKbs.length===0?<p className="text-muted text-sm">暂无知识库</p>:(
+                <table className="table">
+                  <thead><tr><th>知识库名称</th><th>描述</th><th>文档数</th><th>状态</th>{isMgr&&<th>操作</th>}</tr></thead>
+                  <tbody>{catKbs.map(kb=>(
+                    <tr key={kb.id}>
+                      <td><strong>{kb.name}</strong></td>
+                      <td className="text-muted text-sm">{kb.description||'-'}</td>
+                      <td>{kb.document_count??0}</td>
+                      <td><span className={`badge badge-${kb.is_active?'green':'gray'}`}>{kb.is_active?'正常':'已停用'}</span></td>
+                      {isMgr&&<td><button className="btn btn-danger btn-sm" onClick={async()=>{if(confirm(`删除"${kb.name}"？`)){try{await api.deleteKB(kb.id);toast('知识库已删除');load();}catch(e){toast(e.message,'error');}}}}>删除</button></td>}
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        );
+      })}
+      {cats.length===0&&kbs.length===0&&<div className="empty"><div className="e-icon">📚</div><p>暂无知识库，请先创建分类</p></div>}
+      {kbs.filter(k=>!cats.find(c=>c.id===k.category_id)).length>0&&(
+        <div className="card"><div className="card-header"><h3>未分类</h3></div>
+          <div className="card-body"><table className="table"><thead><tr><th>名称</th><th>文档数</th>{isMgr&&<th>操作</th>}</tr></thead><tbody>{kbs.filter(k=>!cats.find(c=>c.id===k.category_id)).map(kb=>(<tr key={kb.id}><td>{kb.name}</td><td>{kb.document_count??0}</td>{isMgr&&<td><button className="btn btn-danger btn-sm" onClick={async()=>{if(confirm(`删除"${kb.name}"？`)){try{await api.deleteKB(kb.id);toast('已删除');load();}catch(e){toast(e.message,'error');}}}}>删除</button></td>}</tr>))}</tbody></table></div>
+        </div>
+      )}
+      {showCatModal&&<CatModal api={api} onClose={()=>{setShowCatModal(false);load()}}/>}
+      {showKBModal&&<KBModal api={api} cats={cats} onClose={()=>{setShowKBModal(false);load()}}/>}
+      {editCat&&<CatEditModal api={api} cat={editCat} onClose={()=>{setEditCat(null);load()}}/>}
+    </div>
+  );
+}
+function DeptTagInput({value,onChange}){
+  const[input,setInput]=useState('');
+  const add=v=>{const t=v.trim();if(t&&!value.includes(t))onChange([...value,t]);setInput('');};
+  const remove=d=>onChange(value.filter(x=>x!==d));
+  const onKey=e=>{if(e.key==='Enter'){e.preventDefault();add(input);}if(e.key===','){e.preventDefault();add(input);}};
+  return(
+    <div style={{border:'1.5px solid var(--border)',borderRadius:8,padding:'6px 10px',background:'#fff',display:'flex',flexWrap:'wrap',gap:6,alignItems:'center',minHeight:42}}>
+      {value.map(d=>(
+        <span key={d} style={{display:'inline-flex',alignItems:'center',gap:4,background:'var(--primary)',color:'#fff',borderRadius:20,padding:'2px 10px',fontSize:12,fontWeight:500}}>
+          {d}<span style={{cursor:'pointer',marginLeft:2,opacity:.8}} onClick={()=>remove(d)}>✕</span>
+        </span>
+      ))}
+      <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={onKey} onBlur={()=>input.trim()&&add(input)}
+        placeholder={value.length===0?'输入部门名，回车或逗号分隔添加':''} style={{border:'none',outline:'none',flex:1,minWidth:100,fontSize:14,background:'transparent'}}/>
+    </div>
+  );
+}
+function CatModal({api,onClose}){
+  const[name,setName]=useState('');const[desc,setDesc]=useState('');const[depts,setDepts]=useState([]);const[pub,setPub]=useState(false);const[loading,setLoading]=useState(false);
+  const submit=async e=>{e.preventDefault();setLoading(true);try{await api.createCat({name,description:desc||null,is_public:pub,department:depts});toast('分类创建成功');onClose();}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+  return(
+    <Modal title="新建分类" onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="form-group"><label>分类名称 *</label><input value={name} onChange={e=>setName(e.target.value)} required/></div>
+        <div className="form-group">
+          <label>可访问部门（可多个）</label>
+          <DeptTagInput value={depts} onChange={setDepts}/>
+          <div style={{fontSize:12,color:'var(--muted)',marginTop:4}}>添加后，这些部门的用户自动获得只读权限；留空则不自动授权</div>
+        </div>
+        <div className="form-group"><label>描述</label><input value={desc} onChange={e=>setDesc(e.target.value)}/></div>
+        <label style={{display:'flex',alignItems:'center',gap:8,fontSize:14,cursor:'pointer',marginBottom:20}}>
+          <input type="checkbox" checked={pub} onChange={e=>setPub(e.target.checked)} style={{accentColor:'var(--primary)'}}/>
+          公开分类（所有登录用户均可访问，适合公司公共知识库）
+        </label>
+        <div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'创建中...':'创建'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div>
+      </form>
+    </Modal>
+  );
+}
+function CatEditModal({api,cat,onClose}){
+  const initDepts=Array.isArray(cat.department)?cat.department:(cat.department?[cat.department]:[]);
+  const[name,setName]=useState(cat.name);const[desc,setDesc]=useState(cat.description||'');const[depts,setDepts]=useState(initDepts);const[pub,setPub]=useState(cat.is_public);const[loading,setLoading]=useState(false);
+  const submit=async e=>{e.preventDefault();setLoading(true);try{await api.updateCat(cat.id,{name,description:desc||null,is_public:pub,department:depts});toast('分类已更新');onClose();}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+  return(
+    <Modal title={`编辑分类：${cat.name}`} onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="form-group"><label>分类名称 *</label><input value={name} onChange={e=>setName(e.target.value)} required/></div>
+        <div className="form-group">
+          <label>可访问部门（可多个）</label>
+          <DeptTagInput value={depts} onChange={setDepts}/>
+          <div style={{fontSize:12,color:'var(--muted)',marginTop:4}}>添加后，这些部门的用户自动获得只读权限；留空则不自动授权</div>
+        </div>
+        <div className="form-group"><label>描述</label><input value={desc} onChange={e=>setDesc(e.target.value)}/></div>
+        <label style={{display:'flex',alignItems:'center',gap:8,fontSize:14,cursor:'pointer',marginBottom:20}}>
+          <input type="checkbox" checked={pub} onChange={e=>setPub(e.target.checked)} style={{accentColor:'var(--primary)'}}/>公开分类
+        </label>
+        <div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'保存中...':'保存'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div>
+      </form>
+    </Modal>
+  );
+}
+function KBModal({api,cats,onClose}){
+  const[name,setName]=useState('');const[desc,setDesc]=useState('');const[catId,setCatId]=useState(cats[0]?.id||'');const[loading,setLoading]=useState(false);
+  const submit=async e=>{e.preventDefault();if(!catId){toast('请选择分类','error');return;}setLoading(true);try{await api.createKB({name,description:desc,category_id:+catId});toast('知识库创建成功');onClose();}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+  return<Modal title="新建知识库" onClose={onClose}><form onSubmit={submit}>{cats.length===0?<p className="text-muted text-sm mb-16">请先创建分类</p>:<><div className="form-group"><label>知识库名称 *</label><input value={name} onChange={e=>setName(e.target.value)} required/></div><div className="form-group"><label>所属分类 *</label><select value={catId} onChange={e=>setCatId(e.target.value)} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>{cats.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></div><div className="form-group"><label>描述</label><input value={desc} onChange={e=>setDesc(e.target.value)}/></div><div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'创建中...':'创建'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div></>}</form></Modal>;
+}
+
+/* ══ Document Preview Modal ══ */
+function PreviewModal({api,doc,onClose}){
+  const isPdf=doc.file_type?.toLowerCase()==='pdf';
+  const isText=['txt','md','markdown'].includes(doc.file_type?.toLowerCase());
+  const url=api.getDocFileUrl(doc.id);
+  return(
+    <div className="preview-backdrop" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="preview-container">
+        <div className="preview-header">
+          <span style={{fontWeight:600,fontSize:15}}>📄 {doc.original_filename}</span>
+          <div style={{display:'flex',gap:8}}>
+            <a href={url} download={doc.original_filename} className="btn btn-ghost btn-sm">⬇ 下载</a>
+            <button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',fontSize:20,color:'var(--muted)'}}>✕</button>
+          </div>
+        </div>
+        <div className="preview-body">
+          {isPdf
+            ? <iframe src={url} title={doc.original_filename}/>
+            : isText
+              ? <div style={{padding:24,overflowY:'auto',height:'100%',whiteSpace:'pre-wrap',fontFamily:'monospace',fontSize:13,color:'var(--text)'}}>
+                  <p style={{color:'var(--muted)',marginBottom:12}}>文本预览（仅显示部分内容）</p>
+                  <TextPreview url={url}/>
+                </div>
+              : <div style={{display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',height:'100%',gap:16}}>
+                  <div style={{fontSize:48}}>📎</div>
+                  <p style={{color:'var(--muted)'}}>该文件类型暂不支持在线预览</p>
+                  <a href={url} download={doc.original_filename} className="btn btn-primary">⬇ 下载文件</a>
+                </div>
+          }
+        </div>
+      </div>
+    </div>
+  );
+}
+function TextPreview({url}){
+  const[text,setText]=useState('加载中...');
+  useEffect(()=>{fetch(url).then(r=>r.text()).then(t=>setText(t.slice(0,5000)+(t.length>5000?'\n\n…（内容已截断）':''))) .catch(()=>setText('加载失败'));},[]);
+  return<span>{text}</span>;
+}
+
+/* ══ Documents ══ */
+const STATUS={pending:{label:'排队中',cls:'badge-yellow'},processing:{label:'处理中',cls:'badge-blue'},ready:{label:'就绪',cls:'badge-green'},failed:{label:'失败',cls:'badge-red'}};
+function DocsPage({api,user}){
+  const[kbs,setKbs]=useState([]);const[docs,setDocs]=useState([]);const[selKb,setSelKb]=useState('');const[uploading,setUploading]=useState([]);const[drag,setDrag]=useState(false);const[previewDoc,setPreviewDoc]=useState(null);
+  const[myPerms,setMyPerms]=useState({is_super_admin:false,permissions:{}});
+  useEffect(()=>{api.getMyPermissions().then(setMyPerms).catch(()=>{});},[]);
+  const isSuper=myPerms.is_super_admin||user?.role==='super_admin';
+  const _catPerm=catId=>{const p=myPerms.permissions;return p[catId]||p[String(catId)]||null;};
+  const canWriteCat=catId=>isSuper||(()=>{const p=_catPerm(catId);return p&&p.can_write;})();
+  const canDeleteCat=catId=>isSuper||(()=>{const p=_catPerm(catId);return p&&(p.can_delete||p.can_write);})();
+  const kbCatMap=Object.fromEntries(kbs.map(k=>[k.id,k.category_id]));
+  const canUp=isSuper||Object.values(myPerms.permissions||{}).some(p=>p.can_write);
+  const load=useCallback(()=>{
+    api.getKBs().then(ks=>{setKbs(ks);if(!selKb&&ks.length)setSelKb(String(ks[0].id));}).catch(()=>{});
+    api.getDocs(selKb||undefined).then(setDocs).catch(()=>{});
+  },[selKb]);
+  useEffect(load,[]);
+  useEffect(()=>{api.getDocs(selKb||undefined).then(setDocs).catch(()=>{});},[selKb]);
+  useEffect(()=>{const has=docs.some(d=>['pending','processing'].includes(d.status));if(!has)return;const t=setInterval(()=>api.getDocs(selKb||undefined).then(setDocs).catch(()=>{}),4000);return()=>clearInterval(t);},[docs,selKb]);
+  const doUpload=async files=>{
+    if(!selKb){toast('请先选择目标知识库','error');return;}
+    for(const file of files){
+      const id=Date.now()+Math.random();
+      setUploading(p=>[...p,{id,name:file.name,prog:0}]);
+      try{
+        await api.uploadDoc(+selKb,file,p=>setUploading(prev=>prev.map(u=>u.id===id?{...u,prog:p}:u)));
+        toast(`${file.name} 上传成功`);
+        setUploading(p=>p.filter(u=>u.id!==id));
+        load();
+      }catch(e){toast(`${file.name}：${e.message}`,'error');setUploading(p=>p.filter(u=>u.id!==id));}
+    }
+  };
+  const onDrop=e=>{e.preventDefault();setDrag(false);doUpload([...e.dataTransfer.files]);};
+  const active=docs.filter(d=>['pending','processing'].includes(d.status));
+  const ready=docs.filter(d=>d.status==='ready');
+  const failed=docs.filter(d=>d.status==='failed');
+  return(
+    <div>
+      <div className="flex justify-between items-center mb-16">
+        <h2 style={{fontSize:20}}>文档管理</h2>
+        <div className="flex items-center gap-8">
+          <span className="text-sm text-muted">知识库：</span>
+          <select value={selKb} onChange={e=>setSelKb(e.target.value)} style={{padding:'7px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+            <option value="">全部</option>
+            {kbs.map(k=><option key={k.id} value={k.id}>{k.name}</option>)}
+          </select>
+        </div>
+      </div>
+      {canUp&&(
+        <div className="card mb-16">
+          <div className="card-header"><h3>上传文档</h3><span className="text-sm text-muted">支持 PDF · Word · Excel · PPT · TXT · Markdown</span></div>
+          <div className="card-body">
+            {kbs.filter(k=>canWriteCat(kbCatMap[k.id])).length===0?<p className="text-muted text-sm">{kbs.length===0?'请先创建知识库':'您没有任何知识库的上传权限'}</p>:<>
+              <div className={`drop-zone${drag?' drag-over':''}`} onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={onDrop} onClick={()=>document.getElementById('file-pick').click()}>
+                <div className="dz-icon">📂</div>
+                <p><strong>点击选择文件</strong>或将文件拖拽至此处</p>
+                <p style={{fontSize:12,marginTop:6}}>单文件最大 50 MB · 扫描件 PDF 将自动 OCR</p>
+                <input id="file-pick" type="file" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.pptx,.txt,.md" style={{display:'none'}} onChange={e=>{doUpload([...e.target.files]);e.target.value='';}}/>
+              </div>
+              {uploading.map(u=>(
+                <div key={u.id} style={{marginTop:12,background:'var(--bg)',borderRadius:8,padding:'12px 14px'}}>
+                  <div className="flex justify-between text-sm mb-8"><span>📄 {u.name}</span><span className="text-muted">{u.prog.toFixed(0)}%</span></div>
+                  <div className="progress-bar"><div className="progress-fill" style={{width:`${u.prog}%`}}/></div>
+                </div>
+              ))}
+            </>}
+          </div>
+        </div>
+      )}
+      {active.length>0&&(
+        <div className="card mb-16" style={{borderColor:'#bfdbfe'}}>
+          <div className="card-header" style={{background:'#eff6ff'}}><h3 style={{color:'#1d4ed8'}}>⚙️ 处理中（{active.length}）</h3><span className="text-sm text-muted">每 4 秒自动刷新</span></div>
+          <div className="card-body">
+            {active.map(d=>(
+              <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',borderBottom:'1px solid var(--bg)'}}>
+                <span style={{flex:1,fontSize:14,fontWeight:500}}>{d.original_filename}</span>
+                <span className={`badge badge-${d.status==='processing'?'blue':'yellow'}`}>{d.status==='processing'?'处理中':'排队中'}</span>
+                {d.file_type==='pdf'&&<span className="text-sm text-muted">OCR 识别，每页 10-30 秒</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {ready.length>0&&(
+        <div className="card mb-16">
+          <div className="card-header"><h3>已就绪文档（{ready.length}）</h3></div>
+          <div className="card-body" style={{padding:0}}>
+            <table className="table">
+              <thead><tr><th>文件名</th><th>类型</th><th>大小</th><th>切片数</th><th>知识库</th><th>操作</th></tr></thead>
+              <tbody>{ready.map(d=>{const kb=kbs.find(k=>k.id===d.knowledge_base_id);const sz=d.file_size/1024;return(
+                <tr key={d.id}>
+                  <td><strong>{d.original_filename}</strong></td>
+                  <td><span className="badge badge-gray">{d.file_type.toUpperCase()}</span></td>
+                  <td className="text-muted text-sm">{sz<1024?`${sz.toFixed(1)} KB`:`${(sz/1024).toFixed(1)} MB`}</td>
+                  <td>{d.chunk_count}</td>
+                  <td className="text-muted text-sm">{kb?.name||'-'}</td>
+                  <td><div className="flex gap-8">
+                    <button className="btn btn-ghost btn-sm" onClick={()=>setPreviewDoc(d)}>预览</button>
+                    {canDeleteCat(kbCatMap[d.knowledge_base_id])&&<button className="btn btn-danger btn-sm" onClick={async()=>{if(confirm('删除此文档？')){try{await api.deleteDoc(d.id);toast('已删除');load();}catch(e){toast(e.message,'error');}}}}>删除</button>}
+                  </div></td>
+                </tr>
+              )})}</tbody>
+            </table>
+          </div>
+        </div>
+      )}
+      {failed.length>0&&(
+        <div className="card">
+          <div className="card-header" style={{background:'#fff5f5'}}><h3 style={{color:'var(--red)'}}>❌ 处理失败（{failed.length}）</h3></div>
+          <div className="card-body">
+            {failed.map(d=>(
+              <div key={d.id} style={{display:'flex',alignItems:'center',gap:12,padding:'10px 0',borderBottom:'1px solid var(--bg)'}}>
+                <div style={{flex:1}}><div style={{fontSize:14,fontWeight:500}}>{d.original_filename}</div><div className="text-sm text-muted">{d.error_message?.slice(0,100)||'未知错误'}</div></div>
+                {canDeleteCat(kbCatMap[d.knowledge_base_id])&&<button className="btn btn-danger btn-sm" onClick={async()=>{try{await api.deleteDoc(d.id);toast('已删除');load();}catch(e){toast(e.message,'error');}}}>删除</button>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+      {docs.length===0&&uploading.length===0&&<div className="empty"><div className="e-icon">📄</div><p>暂无文档</p></div>}
+      {previewDoc&&<PreviewModal api={api} doc={previewDoc} onClose={()=>setPreviewDoc(null)}/>}
+    </div>
+  );
+}
+
+/* ══ Analytics (enhanced) ══ */
+function AnalyticsPage({api,user}){
+  const isAdmin=['super_admin','category_admin'].includes(user?.role);
+  const[overview,setOverview]=useState(null);
+  const[daily,setDaily]=useState([]);
+  const[topQ,setTopQ]=useState([]);
+  const[kbUsage,setKbUsage]=useState([]);
+  const[docs,setDocs]=useState([]);
+  const donutRef=useRef();const lineRef=useRef();const donutInst=useRef();const lineInst=useRef();
+
+  useEffect(()=>{
+    api.getDocs().then(setDocs).catch(()=>{});
+    if(isAdmin){
+      api.getStatsOverview().then(setOverview).catch(()=>{});
+      api.getDailyQueries().then(setDaily).catch(()=>{});
+      api.getTopQueries().then(setTopQ).catch(()=>{});
+      api.getKBUsage().then(setKbUsage).catch(()=>{});
+    }
+  },[]);
+
+  // 文档状态饼图
+  useEffect(()=>{
+    if(!donutRef.current||docs.length===0)return;
+    const cnt={ready:0,processing:0,pending:0,failed:0};
+    docs.forEach(d=>cnt[d.status]=(cnt[d.status]||0)+1);
+    if(donutInst.current)donutInst.current.destroy();
+    donutInst.current=new Chart(donutRef.current,{type:'doughnut',data:{labels:['就绪','处理中','排队','失败'],datasets:[{data:[cnt.ready,cnt.processing,cnt.pending,cnt.failed],backgroundColor:['#22c55e','#3b82f6','#f59e0b','#ef4444'],borderWidth:0}]},options:{plugins:{legend:{position:'bottom',labels:{font:{family:'DM Sans',size:12},padding:12}}},cutout:'62%',maintainAspectRatio:false}});
+  },[docs]);
+
+  // 每日查询折线图
+  useEffect(()=>{
+    if(!lineRef.current||daily.length===0)return;
+    if(lineInst.current)lineInst.current.destroy();
+    lineInst.current=new Chart(lineRef.current,{type:'line',data:{labels:daily.map(d=>d.date.slice(5)),datasets:[{label:'查询次数',data:daily.map(d=>d.count),borderColor:'#2C5F2E',backgroundColor:'rgba(44,95,46,.08)',fill:true,tension:.3,pointRadius:3,pointBackgroundColor:'#2C5F2E'}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{precision:0}},x:{ticks:{maxTicksLimit:10}}},maintainAspectRatio:false}});
+  },[daily]);
+
+  const ov=overview||{};
+  return(
+    <div>
+      <h2 style={{fontSize:20,marginBottom:20}}>数据统计</h2>
+
+      {/* 概览卡片 */}
+      <div className="stat-grid">
+        {isAdmin?[
+          ['总查询次数',ov.total_queries??'—','💬'],
+          ['知识库总数',ov.total_kbs??'—','📚'],
+          ['文档总数',ov.total_documents??'—','📄'],
+          ['总切片数',ov.total_chunks??'—','🔖'],
+          ['用户总数',ov.total_users??'—','👤'],
+          ['处理失败',ov.docs_failed??'—','❌'],
+        ].map(([l,v,i])=>(
+          <div key={l} className="stat-card"><div style={{fontSize:24,marginBottom:8}}>{i}</div><div className="s-val">{v}</div><div className="s-lbl">{l}</div></div>
+        )):[
+          ['知识库总数',docs.length>0?'—':'—','📚'],
+          ['文档就绪',docs.filter(d=>d.status==='ready').length,'✅'],
+          ['处理中',docs.filter(d=>['pending','processing'].includes(d.status)).length,'⚙️'],
+          ['处理失败',docs.filter(d=>d.status==='failed').length,'❌'],
+        ].map(([l,v,i])=>(
+          <div key={l} className="stat-card"><div style={{fontSize:24,marginBottom:8}}>{i}</div><div className="s-val">{v}</div><div className="s-lbl">{l}</div></div>
+        ))}
+      </div>
+
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16,marginBottom:16}}>
+        {/* 文档状态饼图 */}
+        <div className="card">
+          <div className="card-header"><h3>文档状态分布</h3></div>
+          <div className="card-body chart-wrap">
+            {docs.length===0?<div className="empty"><p>暂无数据</p></div>:<canvas ref={donutRef}/>}
+          </div>
+        </div>
+
+        {/* 每日查询折线图（仅管理员） */}
+        {isAdmin?(
+          <div className="card">
+            <div className="card-header"><h3>近 30 天查询趋势</h3></div>
+            <div className="card-body chart-wrap">
+              {daily.length===0?<div className="empty"><p>暂无查询数据</p></div>:<canvas ref={lineRef}/>}
+            </div>
+          </div>
+        ):<div/>}
+      </div>
+
+      {isAdmin&&(
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:16}}>
+          {/* 热门问题 */}
+          <div className="card">
+            <div className="card-header"><h3>🔥 热门问题 Top 15</h3></div>
+            <div className="card-body" style={{padding:0,maxHeight:320,overflowY:'auto'}}>
+              {topQ.length===0?<p className="text-muted text-sm" style={{padding:16}}>暂无数据</p>:(
+                <table className="table">
+                  <thead><tr><th>#</th><th>问题</th><th>次数</th></tr></thead>
+                  <tbody>{topQ.map((q,i)=>(
+                    <tr key={i}>
+                      <td className="text-muted">{i+1}</td>
+                      <td style={{maxWidth:200,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={q.query}>{q.query}</td>
+                      <td><span className="badge badge-blue">{q.count}</span></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </div>
+          </div>
+
+          {/* 知识库使用量 */}
+          <div className="card">
+            <div className="card-header"><h3>📚 知识库查询量</h3></div>
+            <div className="card-body" style={{padding:0,maxHeight:320,overflowY:'auto'}}>
+              {kbUsage.length===0?<p className="text-muted text-sm" style={{padding:16}}>暂无数据</p>:(
+                <table className="table">
+                  <thead><tr><th>知识库</th><th>查询次数</th></tr></thead>
+                  <tbody>{kbUsage.map(k=>(
+                    <tr key={k.kb_id}>
+                      <td><strong>{k.kb_name}</strong></td>
+                      <td>
+                        <div style={{display:'flex',alignItems:'center',gap:8}}>
+                          <div style={{flex:1,height:6,background:'var(--bg)',borderRadius:3,overflow:'hidden'}}>
+                            <div style={{height:'100%',background:'var(--primary)',borderRadius:3,width:`${Math.min(100,(k.query_count/(kbUsage[0]?.query_count||1))*100)}%`}}/>
+                          </div>
+                          <span style={{fontSize:13,minWidth:24,textAlign:'right'}}>{k.query_count}</span>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ══ Admin ══ */
+function AdminPage({api}){
+  const[tab,setTab]=useState('users');
+  const[users,setUsers]=useState([]);const[showModal,setShowModal]=useState(false);const[pwdUser,setPwdUser]=useState(null);const[editUser,setEditUser]=useState(null);
+  const[cats,setCats]=useState([]);
+  const[allPerms,setAllPerms]=useState([]);
+  const[grantForm,setGrantForm]=useState({userId:'',catId:'',can_read:true,can_write:false,can_delete:false,can_manage:false});
+  const loadUsers=()=>api.getUsers().then(setUsers).catch(()=>{});
+  const loadPerms=()=>{api.getAllPermissions().then(setAllPerms).catch(()=>{});api.getCats().then(setCats).catch(()=>{});};
+  useEffect(()=>{loadUsers();loadPerms();},[]);
+  const nonAdminUsers=users.filter(u=>u.role!=='super_admin');
+  const tabStyle=active=>({padding:'8px 18px',border:'none',background:active?'var(--primary)':'transparent',color:active?'#fff':'var(--muted)',borderRadius:8,cursor:'pointer',fontWeight:500,fontSize:14});
+  return(
+    <div>
+      <div className="flex justify-between items-center mb-16">
+        <h2 style={{fontSize:20}}>管理后台</h2>
+        {tab==='users'&&<button className="btn btn-primary btn-sm" onClick={()=>setShowModal(true)}>+ 新建用户</button>}
+      </div>
+      <div className="flex gap-8 mb-16">
+        <button style={tabStyle(tab==='users')} onClick={()=>setTab('users')}>👤 用户管理</button>
+        <button style={tabStyle(tab==='perms')} onClick={()=>setTab('perms')}>🔐 权限配置</button>
+      </div>
+
+      {tab==='users'&&(
+        <div className="card">
+          <div className="card-body" style={{padding:0}}>
+            <table className="table">
+              <thead><tr><th>姓名</th><th>邮箱</th><th>部门</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>{users.map(u=>(
+                <tr key={u.id}>
+                  <td><strong>{u.full_name}</strong></td>
+                  <td className="text-muted text-sm">{u.email}</td>
+                  <td className="text-muted text-sm">{u.department||'—'}</td>
+                  <td><span className="badge badge-blue">{ROLE_MAP[u.role]||u.role}</span></td>
+                  <td><span className={`badge badge-${u.is_active?'green':'gray'}`}>{u.is_active?'正常':'停用'}</span></td>
+                  <td>
+                    <div className="flex gap-8">
+                      <button className="btn btn-ghost btn-sm" onClick={async()=>{try{await api.updateUser(u.id,{is_active:!u.is_active});toast(u.is_active?'已停用':'已激活');loadUsers();}catch(e){toast(e.message,'error');}}}>{u.is_active?'停用':'激活'}</button>
+                      <button className="btn btn-ghost btn-sm" onClick={()=>setEditUser(u)}>编辑</button>
+                      <button className="btn btn-ghost btn-sm" onClick={()=>setPwdUser(u)}>改密</button>
+                      <button className="btn btn-danger btn-sm" onClick={async()=>{if(confirm(`删除用户"${u.full_name}"？`)){try{await api.deleteUser(u.id);toast('已删除');loadUsers();}catch(e){toast(e.message,'error');}}}}>删除</button>
+                    </div>
+                  </td>
+                </tr>
+              ))}</tbody>
+            </table>
+            {users.length===0&&<p className="text-muted text-sm" style={{padding:20}}>暂无用户</p>}
+          </div>
+        </div>
+      )}
+
+      {tab==='perms'&&(
+        <div>
+          <p className="text-sm text-muted mb-16">部门用户自动获得同名分类的只读权限；此处可手动授予跨部门或写入/删除权限。</p>
+          {/* 授权表单 */}
+          <div className="card mb-16">
+            <div className="card-header"><h3>授权 / 修改权限</h3></div>
+            <div className="card-body">
+              <div className="row">
+                <div className="form-group">
+                  <label>用户</label>
+                  <select value={grantForm.userId} onChange={e=>setGrantForm(p=>({...p,userId:e.target.value}))} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+                    <option value="">-- 选择用户 --</option>
+                    {nonAdminUsers.map(u=><option key={u.id} value={u.id}>{u.full_name} ({u.email})</option>)}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label>分类</label>
+                  <select value={grantForm.catId} onChange={e=>setGrantForm(p=>({...p,catId:e.target.value}))} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+                    <option value="">-- 选择分类 --</option>
+                    {cats.map(c=><option key={c.id} value={c.id}>{c.name}{c.department?.length>0?` [${c.department.join('、')}]`:''}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div style={{display:'flex',gap:20,margin:'12px 0 16px',flexWrap:'wrap'}}>
+                {[['can_read','读取（问答）'],['can_write','上传文档'],['can_delete','删除文档'],['can_manage','管理知识库']].map(([k,l])=>(
+                  <label key={k} style={{display:'flex',alignItems:'center',gap:6,fontSize:14,cursor:'pointer'}}>
+                    <input type="checkbox" checked={grantForm[k]} onChange={e=>setGrantForm(p=>({...p,[k]:e.target.checked}))} style={{accentColor:'var(--primary)'}}/>{l}
+                  </label>
+                ))}
+              </div>
+              <button className="btn btn-primary btn-sm" onClick={async()=>{
+                if(!grantForm.userId||!grantForm.catId){toast('请选择用户和分类','error');return;}
+                try{await api.grantPermission(+grantForm.catId,+grantForm.userId,{can_read:grantForm.can_read,can_write:grantForm.can_write,can_delete:grantForm.can_delete,can_manage:grantForm.can_manage});toast('权限已保存');loadPerms();}
+                catch(e){toast(e.message,'error');}
+              }}>保存权限</button>
+            </div>
+          </div>
+          {/* 已有权限列表 */}
+          <div className="card">
+            <div className="card-header"><h3>已配置的权限</h3></div>
+            <div className="card-body" style={{padding:0}}>
+              {allPerms.length===0?<p className="text-muted text-sm" style={{padding:16}}>暂无手动配置的权限（部门自动权限不在此列）</p>:(
+                <table className="table">
+                  <thead><tr><th>用户</th><th>分类</th><th>读取</th><th>上传</th><th>删除</th><th>管理</th><th>操作</th></tr></thead>
+                  <tbody>{allPerms.map((p,i)=>(
+                    <tr key={i}>
+                      <td><strong>{p.user_name}</strong><div className="text-sm text-muted">{p.user_email}</div></td>
+                      <td>{p.category_name}</td>
+                      <td>{p.can_read?'✅':'—'}</td>
+                      <td>{p.can_write?'✅':'—'}</td>
+                      <td>{p.can_delete?'✅':'—'}</td>
+                      <td>{p.can_manage?'✅':'—'}</td>
+                      <td><button className="btn btn-danger btn-sm" onClick={async()=>{try{await api.revokePermission(p.category_id,p.user_id);toast('已撤销');loadPerms();}catch(e){toast(e.message,'error');}}}>撤销</button></td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showModal&&<UserModal api={api} onClose={()=>{setShowModal(false);loadUsers();}}/>}
+      {pwdUser&&<PwdModal api={api} user={pwdUser} onClose={()=>{setPwdUser(null);loadUsers();}}/>}
+      {editUser&&<UserEditModal api={api} user={editUser} onClose={()=>{setEditUser(null);loadUsers();}}/>}
+    </div>
+  );
+}
+function UserModal({api,onClose}){
+  const[f,setF]=useState({email:'',full_name:'',password:'',role:'member',employee_id:'',department:''});const[loading,setLoading]=useState(false);
+  const set=k=>e=>setF(p=>({...p,[k]:e.target.value}));
+  const submit=async e=>{
+    e.preventDefault();setLoading(true);
+    const payload={...f,department:f.department.trim()||null,employee_id:f.employee_id||null};
+    try{await api.createUser(payload);toast('用户创建成功');onClose();}catch(e){toast(e.message,'error');}finally{setLoading(false);}
+  };
+  return(
+    <Modal title="新建用户" onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="row">
+          <div className="form-group"><label>姓名 *</label><input value={f.full_name} onChange={set('full_name')} required/></div>
+          <div className="form-group"><label>工号</label><input value={f.employee_id} onChange={set('employee_id')}/></div>
+        </div>
+        <div className="form-group"><label>邮箱 *</label><input value={f.email} onChange={set('email')} required/></div>
+        <div className="form-group"><label>密码 *</label><input type="password" value={f.password} onChange={set('password')} required/></div>
+        <div className="row">
+          <div className="form-group">
+            <label>角色</label>
+            <select value={f.role} onChange={set('role')} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+              <option value="member">普通成员</option>
+              <option value="category_admin">分类管理员</option>
+              <option value="guest">访客</option>
+              <option value="super_admin">超级管理员</option>
+            </select>
+          </div>
+          <div className="form-group">
+            <label>所属部门</label>
+            <input value={f.department} onChange={set('department')} placeholder="如：HR、财务、技术"/>
+            <div style={{fontSize:11,color:'var(--muted)',marginTop:3}}>填写后自动获得同名分类权限</div>
+          </div>
+        </div>
+        <div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'创建中...':'创建'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div>
+      </form>
+    </Modal>
+  );
+}
+function PwdModal({api,user,onClose}){
+  const[p1,setP1]=useState('');const[p2,setP2]=useState('');const[loading,setLoading]=useState(false);
+  const submit=async e=>{e.preventDefault();if(p1!==p2){toast('两次密码不一致','error');return;}if(p1.length<6){toast('密码至少6位','error');return;}setLoading(true);try{await api.updateUser(user.id,{password:p1});toast('密码修改成功');onClose();}catch(e){toast(e.message,'error');}finally{setLoading(false);}};
+  return<Modal title={`修改密码 · ${user.full_name}`} onClose={onClose}><form onSubmit={submit}><div className="form-group"><label>新密码</label><input type="password" value={p1} onChange={e=>setP1(e.target.value)} required/></div><div className="form-group"><label>确认新密码</label><input type="password" value={p2} onChange={e=>setP2(e.target.value)} required/></div><div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'修改中...':'确认修改'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div></form></Modal>;
+}
+function UserEditModal({api,user,onClose}){
+  const[dept,setDept]=useState(user.department||'');
+  const[role,setRole]=useState(user.role||'member');
+  const[loading,setLoading]=useState(false);
+  const submit=async e=>{
+    e.preventDefault();setLoading(true);
+    try{await api.updateUser(user.id,{department:dept.trim()||null,role});toast('用户信息已更新');onClose();}
+    catch(e){toast(e.message,'error');}finally{setLoading(false);}
+  };
+  return(
+    <Modal title={`编辑用户 · ${user.full_name}`} onClose={onClose}>
+      <form onSubmit={submit}>
+        <div className="form-group">
+          <label>所属部门</label>
+          <input value={dept} onChange={e=>setDept(e.target.value)} placeholder="留空则无部门"/>
+          <div style={{fontSize:11,color:'var(--muted)',marginTop:3}}>填写后自动获得对应部门分类的只读权限</div>
+        </div>
+        <div className="form-group">
+          <label>角色</label>
+          <select value={role} onChange={e=>setRole(e.target.value)} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+            <option value="member">普通成员</option>
+            <option value="category_admin">分类管理员</option>
+            <option value="guest">访客</option>
+            <option value="super_admin">超级管理员</option>
+          </select>
+        </div>
+        <div className="flex gap-8"><button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'保存中...':'保存'}</button><button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button></div>
+      </form>
+    </Modal>
+  );
+}
+
+/* ══ History Page ══ */
+function HistoryPage({api}){
+  const[sessions,setSessions]=useState([]);
+  const[selId,setSelId]=useState(null);
+  const[detail,setDetail]=useState(null);
+  const[loading,setLoading]=useState(false);
+
+  useEffect(()=>{api.getSessions().then(setSessions).catch(()=>{});},[]);
+
+  const loadDetail=async id=>{
+    setSelId(id);setLoading(true);
+    try{const d=await api.getSession(id);setDetail(d);}
+    catch(e){toast(e.message,'error');}
+    finally{setLoading(false);}
+  };
+
+  const delSession=async id=>{
+    if(!confirm('删除此会话？'))return;
+    try{await api.deleteSession(id);setSessions(p=>p.filter(s=>s.id!==id));if(selId===id){setSelId(null);setDetail(null);}toast('已删除');}
+    catch(e){toast(e.message,'error');}
+  };
+
+  const fmtDate=d=>new Date(d).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+
+  return(
+    <div>
+      <h2 style={{fontSize:20,marginBottom:20}}>对话历史</h2>
+      {sessions.length===0?<div className="empty"><div className="e-icon">🕐</div><p>暂无对话记录</p></div>:(
+        <div style={{display:'grid',gridTemplateColumns:'280px 1fr',gap:16,alignItems:'start'}}>
+          {/* 会话列表 */}
+          <div className="card" style={{maxHeight:'75vh',overflowY:'auto'}}>
+            {sessions.map(s=>(
+              <div key={s.id} onClick={()=>loadDetail(s.id)} style={{padding:'12px 16px',borderBottom:'1px solid var(--bg)',cursor:'pointer',background:selId===s.id?'#f0f7f0':'',transition:'.15s'}}>
+                <div style={{fontWeight:600,fontSize:14,marginBottom:3,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{s.title||'无标题会话'}</div>
+                <div style={{display:'flex',justifyContent:'space-between',alignItems:'center'}}>
+                  <span style={{fontSize:12,color:'var(--muted)'}}>{fmtDate(s.updated_at)} · {s.message_count} 条</span>
+                  <button className="btn btn-danger btn-sm" style={{padding:'2px 8px',fontSize:11}} onClick={e=>{e.stopPropagation();delSession(s.id);}}>删除</button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* 会话内容 */}
+          <div className="card" style={{minHeight:200}}>
+            {!selId&&<div className="empty"><p>← 选择左侧会话查看内容</p></div>}
+            {loading&&<div className="empty"><p className="spin">⏳</p></div>}
+            {detail&&!loading&&(
+              <div>
+                <div className="card-header">
+                  <h3>{detail.title||'无标题会话'}</h3>
+                  <span className="text-sm text-muted">{detail.message_count} 条消息</span>
+                </div>
+                <div className="history-thread">
+                  {(detail.messages||[]).map(m=>(
+                    <div key={m.id} className={`history-msg ${m.role}`}>
+                      <div style={{fontSize:11,color:'var(--muted)',marginBottom:4}}>{m.role==='user'?'👤 你':'🤖 AI'} · {fmtDate(m.created_at)}</div>
+                      <div>{m.content}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ══ DataSource Page ══ */
+const DB_TYPES=[{v:'mysql',label:'MySQL / MariaDB',icon:'🐬'},{v:'postgresql',label:'PostgreSQL',icon:'🐘'},{v:'sqlite',label:'SQLite（本地文件）',icon:'📁'}];
+const SYNC_LABEL={never:'从未同步',syncing:'同步中…',success:'成功',failed:'失败'};
+
+function DataSourcePage({api}){
+  const[sources,setSources]=useState([]);
+  const[kbs,setKbs]=useState([]);
+  const[showModal,setShowModal]=useState(false);
+
+  const load=()=>{
+    api.getDataSources().then(setSources).catch(()=>{});
+    api.getKBs().then(setKbs).catch(()=>{});
+  };
+  useEffect(load,[]);
+
+  const testConn=async id=>{
+    toast('测试连接中…','info');
+    try{const r=await api.testDataSource(id);toast(r.success?`✅ ${r.message}`:`❌ ${r.message}`,r.success?'success':'error');}
+    catch(e){toast(e.message,'error');}
+  };
+
+  const syncDs=async id=>{
+    toast('同步已启动，请稍后刷新','info');
+    try{await api.syncDataSource(id);setTimeout(load,3000);}
+    catch(e){toast(e.message,'error');}
+  };
+
+  const delDs=async id=>{
+    if(!confirm('删除此数据源？'))return;
+    try{await api.deleteDataSource(id);load();toast('已删除');}
+    catch(e){toast(e.message,'error');}
+  };
+
+  const kbMap=Object.fromEntries(kbs.map(k=>[k.id,k.name]));
+  const dbIcon=t=>DB_TYPES.find(d=>d.v===t)?.icon||'🗄️';
+
+  return(
+    <div>
+      <div className="flex justify-between items-center mb-16">
+        <h2 style={{fontSize:20}}>数据源管理</h2>
+        <button className="btn btn-primary btn-sm" onClick={()=>setShowModal(true)}>+ 新建数据源</button>
+      </div>
+      <p className="text-sm text-muted mb-16">将外部数据库中的结构化数据同步到知识库，每行记录自动转换为可检索文本。</p>
+
+      {sources.length===0?<div className="empty"><div className="e-icon">🗄️</div><p>暂无数据源</p></div>:
+        sources.map(ds=>(
+          <div key={ds.id} className="ds-card">
+            <div className="ds-icon">{dbIcon(ds.db_type)}</div>
+            <div className="ds-info">
+              <div className="ds-name">{ds.name}</div>
+              <div className="ds-meta">
+                {ds.db_type.toUpperCase()} · {ds.host?`${ds.host}:${ds.port||''}/`:''}{ds.database_name||ds.query_or_table||'—'}
+                {ds.kb_id&&<> · 知识库：{kbMap[ds.kb_id]||ds.kb_id}</>}
+              </div>
+              <div className="ds-meta" style={{marginTop:4}}>
+                <span className={`status-dot ${ds.sync_status}`}/>
+                {SYNC_LABEL[ds.sync_status]||ds.sync_status}
+                {ds.sync_status==='success'&&<> · {ds.row_count} 行</>}
+                {ds.last_sync_at&&<> · {new Date(ds.last_sync_at).toLocaleString('zh-CN')}</>}
+                {ds.sync_error&&<span style={{color:'var(--red)'}}> · {ds.sync_error.slice(0,60)}</span>}
+              </div>
+            </div>
+            <div className="ds-actions">
+              <button className="btn btn-ghost btn-sm" onClick={()=>testConn(ds.id)}>测试</button>
+              <button className="btn btn-outline btn-sm" onClick={()=>syncDs(ds.id)} disabled={ds.sync_status==='syncing'}>同步</button>
+              <button className="btn btn-danger btn-sm" onClick={()=>delDs(ds.id)}>删除</button>
+            </div>
+          </div>
+        ))
+      }
+      {showModal&&<DSModal api={api} kbs={kbs} onClose={()=>{setShowModal(false);load();}}/>}
+    </div>
+  );
+}
+
+function DSModal({api,kbs,onClose}){
+  const[f,setF]=useState({name:'',db_type:'mysql',host:'',port:'',database_name:'',username:'',password:'',query_or_table:'',kb_id:''});
+  const[loading,setLoading]=useState(false);
+  const set=k=>e=>setF(p=>({...p,[k]:e.target.value}));
+  const submit=async e=>{
+    e.preventDefault();setLoading(true);
+    try{
+      await api.createDataSource({...f,port:f.port?+f.port:null,kb_id:f.kb_id?+f.kb_id:null});
+      toast('数据源创建成功');onClose();
+    }catch(er){toast(er.message,'error');}
+    finally{setLoading(false);}
+  };
+  const isSqlite=f.db_type==='sqlite';
+  const inp=(label,key,opts={})=>(
+    <div className="form-group">
+      <label>{label}</label>
+      <input value={f[key]} onChange={set(key)} {...opts}/>
+    </div>
+  );
+  return(
+    <Modal title="新建数据源" onClose={onClose}>
+      <form onSubmit={submit}>
+        {inp('数据源名称 *','name',{required:true})}
+        <div className="form-group">
+          <label>数据库类型 *</label>
+          <select value={f.db_type} onChange={set('db_type')} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+            {DB_TYPES.map(t=><option key={t.v} value={t.v}>{t.icon} {t.label}</option>)}
+          </select>
+        </div>
+        {isSqlite
+          ? inp('数据库文件路径 *','database_name',{placeholder:'/path/to/db.sqlite'})
+          : <>
+              <div className="row">
+                <div className="form-group" style={{flex:2}}><label>主机地址</label><input value={f.host} onChange={set('host')} placeholder="localhost"/></div>
+                <div className="form-group" style={{flex:1}}><label>端口</label><input value={f.port} onChange={set('port')} placeholder={f.db_type==='postgresql'?'5432':'3306'} type="number"/></div>
+              </div>
+              {inp('数据库名','database_name',{placeholder:'your_database'})}
+              <div className="row">
+                <div className="form-group"><label>用户名</label><input value={f.username} onChange={set('username')}/></div>
+                <div className="form-group"><label>密码</label><input value={f.password} onChange={set('password')} type="password"/></div>
+              </div>
+            </>
+        }
+        <div className="form-group">
+          <label>SQL 查询 或 表名</label>
+          <input value={f.query_or_table} onChange={set('query_or_table')} placeholder="SELECT * FROM employees 或直接填 employees"/>
+        </div>
+        <div className="form-group">
+          <label>写入知识库</label>
+          <select value={f.kb_id} onChange={set('kb_id')} style={{width:'100%',padding:'10px 12px',border:'1.5px solid var(--border)',borderRadius:8,outline:'none',background:'var(--bg)'}}>
+            <option value="">-- 选择知识库 --</option>
+            {kbs.map(k=><option key={k.id} value={k.id}>{k.name}</option>)}
+          </select>
+        </div>
+        <div className="flex gap-8">
+          <button className="btn btn-primary" style={{flex:1}} disabled={loading}>{loading?'创建中...':'创建'}</button>
+          <button type="button" className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/* ══ Settings Modal ══ */
+function SettingsModal({cfg,onSave,onClose}){
+  const[c,setC]=useState({...cfg});
+  const fileRef=React.useRef();
+  const handleLogoFile=e=>{
+    const f=e.target.files&&e.target.files[0];
+    if(!f)return;
+    if(f.size>2*1024*1024){alert('图片不能超过 2 MB');return;}
+    const reader=new FileReader();
+    reader.onload=ev=>setC(p=>({...p,logoImageUrl:ev.target.result}));
+    reader.readAsDataURL(f);
+  };
+  return(
+    <Modal title="⚙️ 系统设置" onClose={onClose}>
+      <div className="form-group"><label>企业名称</label><input value={c.companyName} onChange={e=>setC(p=>({...p,companyName:e.target.value}))}/></div>
+      <div className="form-group"><label>系统名称</label><input value={c.systemName} onChange={e=>setC(p=>({...p,systemName:e.target.value}))}/></div>
+      <div className="form-group"><label>Logo 图标（Emoji，无图片时显示）</label><input value={c.logoEmoji} onChange={e=>setC(p=>({...p,logoEmoji:e.target.value}))}/></div>
+      <div className="form-group">
+        <label>Logo 图片（从电脑选择，优先于 Emoji）</label>
+        <div className="flex items-center gap-8" style={{flexWrap:'wrap'}}>
+          {c.logoImageUrl&&<img src={c.logoImageUrl} style={{width:48,height:48,borderRadius:8,objectFit:'contain',border:'1px solid var(--border)'}} alt="preview"/>}
+          <button type="button" className="btn btn-ghost btn-sm" onClick={()=>fileRef.current&&fileRef.current.click()}>
+            {c.logoImageUrl?'更换图片':'选择图片'}
+          </button>
+          {c.logoImageUrl&&<button type="button" className="btn btn-ghost btn-sm" style={{color:'var(--danger)'}} onClick={()=>setC(p=>({...p,logoImageUrl:''}))}>移除</button>}
+        </div>
+        <input ref={fileRef} type="file" accept="image/*" style={{display:'none'}} onChange={handleLogoFile}/>
+        <div style={{fontSize:12,color:'var(--muted)',marginTop:4}}>支持 PNG / JPG / SVG，建议正方形，最大 2 MB</div>
+      </div>
+      <div className="flex gap-8">
+        <button className="btn btn-primary" style={{flex:1}} onClick={()=>{onSave(c);onClose()}}>保存</button>
+        <button className="btn btn-ghost" style={{flex:1}} onClick={onClose}>取消</button>
+      </div>
+    </Modal>
+  );
+}
+
+/* ══ Modal wrapper ══ */
+function Modal({title,onClose,children}){
+  return<div className="modal-backdrop" onClick={e=>e.target===e.currentTarget&&onClose()}><div className="modal"><div className="flex justify-between items-center" style={{marginBottom:20}}><h3>{title}</h3><button onClick={onClose} style={{background:'none',border:'none',cursor:'pointer',fontSize:18,color:'var(--muted)'}}>✕</button></div>{children}</div></div>;
+}
+
+/* ══ App Root ══ */
+const PAGE_TITLES={chat:'智能问答',history:'对话历史',kb:'知识库管理',docs:'文档管理',analytics:'数据统计',datasource:'数据源管理',admin:'管理后台'};
+function App(){
+  const saved=JSON.parse(localStorage.getItem('defrag_cfg')||'null');
+  const[cfg,setCfg]=useState({...DEFAULT_CONFIG,...(saved||{})});
+  const[token,setToken]=useState(localStorage.getItem('defrag_token')||'');
+  const[user,setUser]=useState(JSON.parse(localStorage.getItem('defrag_user')||'null'));
+  const[page,setPage]=useState('chat');
+  const[showSettings,setShowSettings]=useState(false);
+  const onLogout=()=>{setToken('');setUser(null);localStorage.removeItem('defrag_token');localStorage.removeItem('defrag_user');};
+  const api=makeApi(cfg.apiBase,()=>token);
+  _onUnauthorized=onLogout;
+  const onLogin=r=>{setToken(r.access_token);setUser(r.user);localStorage.setItem('defrag_token',r.access_token);localStorage.setItem('defrag_user',JSON.stringify(r.user));};
+  const saveCfg=c=>{setCfg(c);localStorage.setItem('defrag_cfg',JSON.stringify(c));document.title=c.systemName;};
+  useEffect(()=>{document.title=cfg.systemName;},[cfg]);
+  if(!token||!user)return<><LoginPage onLogin={onLogin} cfg={cfg}/><ToastProvider/></>;
+  const nopadPages=['chat'];
+  return(
+    <>
+      <div className="layout">
+        <Sidebar page={page} setPage={setPage} user={user} onLogout={onLogout} cfg={cfg}/>
+        <div className="main">
+          <div className="topbar">
+            <span className="topbar-title">{PAGE_TITLES[page]||page}</span>
+            <div className="flex items-center gap-8">
+              {user.role==='super_admin'&&<button className="btn btn-ghost btn-sm" onClick={()=>setShowSettings(true)}>⚙️ 设置</button>}
+              <button className="btn btn-ghost btn-sm" onClick={onLogout}>退出</button>
+            </div>
+          </div>
+          <div className={nopadPages.includes(page)?'':'page'}>
+            {page==='chat'&&<ChatPage api={api}/>}
+            {page==='history'&&<HistoryPage api={api}/>}
+            {page==='kb'&&<KBPage api={api} user={user}/>}
+            {page==='docs'&&<DocsPage api={api} user={user}/>}
+            {page==='analytics'&&<AnalyticsPage api={api} user={user}/>}
+            {page==='datasource'&&<DataSourcePage api={api}/>}
+            {page==='admin'&&user.role==='super_admin'&&<AdminPage api={api}/>}
+          </div>
+        </div>
+      </div>
+      <ToastProvider/>
+      {showSettings&&<SettingsModal cfg={cfg} onSave={saveCfg} onClose={()=>setShowSettings(false)}/>}
+    </>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
